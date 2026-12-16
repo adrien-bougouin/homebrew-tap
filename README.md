@@ -1,7 +1,7 @@
 # Homebrew Tap (adrien-bougouin)
 
 ## Available formulae
-- [`bx`](https://github.com/adrien-bougouin/bx)
+- [`bx`](https://github.com/adrien-bougouin/bx) - Make-like task runner where Bash is the configuration language
 
 ## How do I install these formulae?
 `brew install adrien-bougouin/tap/<formula>`
