@@ -1,15 +1,14 @@
 # frozen_string_literal: true
 
 class Bx{{VERSIONED_FORMULA_SUFFIX}} < Formula
-  homepage "{{REPO}}"
+  homepage "https://github.com/{{REPO}}"
   desc     "Make-like task runner where Bash is the configuration language"
 
-  url      "{{BX_REPO}}/releases/download/v{{VERSION}}/bx_{{VERSION}}.tar.gz"
+  url      "https://github.com/{{REPO}}/releases/download/v{{VERSION}}/bx_{{VERSION}}.tar.gz"
   sha256   "{{SHA256}}"
   license  "MIT"
 
-  # keg_only :versioned_formula # bx@... formula
-  {{KEG_ONLY_OPTION}}
+  {{KEG_ONLY_OPTION}} # bx@... formula
 
   def install
     libexec.install("Bashfile", "CHANGELOG.md", "bin", "skills", "src")

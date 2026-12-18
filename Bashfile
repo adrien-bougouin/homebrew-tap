@@ -1,0 +1,89 @@
+FORMULAE=(bx)
+
+tap::update() {
+  local formula
+
+  for formula in "${FORMULAE[@]}"; do
+    _tap::update_formula "${formula}" || true
+  done
+}
+
+_tap::update_formula() {
+  local formula="$1"
+
+  local repo
+  local version
+  local sha256
+
+  repo="adrien-bougouin/${formula}"
+  version="$(_tap::fetch_formula_version "${repo}")"
+
+  if [[ -n ${version} && -f "./Formula/${formula}@${version}.rb" ]]; then
+    echo "Ignoring ${formula}@${version}: already published!" >&2
+
+    return 1
+  fi
+
+  sha256="$(_tap::fetch_sha256sum "${repo}" "${version}")"
+
+  if [[ -z ${sha256} ]]; then
+    echo "Ignoring ${formula}@${version}: checksum doesn't match!" >&2
+
+    return 1
+  fi
+
+  sed \
+    -e "s|{{REPO}}|${repo}|g" \
+    -e "s|{{VERSION}}|${version}|g" \
+    -e "s|{{SHA256}}|${sha256}|g" \
+    -e "s|{{VERSIONED_FORMULA_SUFFIX}}||g" \
+    -e "s|{{KEG_ONLY_OPTION}}|# keg_only :versioned_formula|g" \
+    "templates/${formula}.tpl" \
+    > "./Formula/${formula}.rb"
+
+  sed \
+    -e "s|{{REPO}}|${repo}|g" \
+    -e "s|{{VERSION}}|${version}|g" \
+    -e "s|{{SHA256}}|${sha256}|g" \
+    -e "s|{{VERSIONED_FORMULA_SUFFIX}}|AT$(echo "${version}" | sed -e 's/\.//g')|g" \
+    -e "s|{{KEG_ONLY_OPTION}}|keg_only :versioned_formula|g" \
+    "templates/${formula}.tpl" \
+    > "./Formula/${formula}@${version}.rb"
+}
+
+_tap::fetch_formula_version() {
+  local repo="$1"
+
+  local api_info
+
+  api_info="$(
+    curl \
+      -fsSL \
+      --proto '=https' \
+      "https://api.github.com/repos/${repo}/releases/latest" \
+      | grep -m 1 '"tag_name"' 2>/dev/null \
+      || true
+  )"
+
+  if [[ ${api_info} =~ \"v([0-9]+\.[0-9]+\.[0-9]+)\" ]]; then
+    printf "%s" "${BASH_REMATCH[1]}"
+  fi
+}
+
+_tap::fetch_sha256sum() {
+  local repo="$1"
+  local version="$2"
+
+  local tarball_name
+  local download_host
+  local sha256sums_url
+
+  tarball_name="$(basename "${repo}")_${version}.tar.gz"
+  download_host="https://github.com/${repo}/releases/download/v${version}"
+  sha256sums_url="${download_host}/SHA256SUMS"
+
+  curl -fsSL --proto '=https' "${sha256sums_url}" 2>/dev/null \
+    | grep -F "/${tarball_name}" 2>/dev/null \
+    | head -n 1 2>/dev/null \
+    | sed -e 's/ .*$//g' 2>/dev/null
+}

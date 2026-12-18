@@ -8,8 +8,7 @@ class BxAT0230 < Formula
   sha256   "8da696b03a37bb17cf089a4dc2724b36c7f8347cf37218d83f8eb91cc61e2ebc"
   license  "MIT"
 
-  # keg_only :versioned_formula # bx@... formula
-  keg_only :versioned_formula
+  keg_only :versioned_formula # bx@... formula
 
   def install
     libexec.install("Bashfile", "CHANGELOG.md", "bin", "skills", "src")
