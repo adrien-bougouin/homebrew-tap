@@ -1,0 +1,80 @@
+name: Update formulae
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 0 * * 1"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: update-formulae-${{ github.ref_name }}
+  cancel-in-progress: false
+
+jobs:
+  update:
+    name: Update formulae
+    runs-on: ubuntu-latest
+    if: github.ref == 'refs/heads/main'
+
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install bx
+        run: brew install adrien-bougouin/tap/bx
+
+      - name: Update formulae
+        run: bx tap::update
+
+      - name: Verify and push changes
+        run: |
+          status="$(git status --porcelain -- Formula)"
+
+          if [[ -z "${status}" ]]; then
+            echo "No formula updates"
+            exit 0
+          fi
+
+          changes_outside_formula="$(git status --porcelain -- ':!Formula')"
+
+          if [[ -n "${changes_outside_formula}" ]]; then
+            echo "::error::Unexpected changes outside Formula/"
+            printf '%s\n' "${changes_outside_formula}"
+            exit 1
+          fi
+
+          # Modified formulae must be non-versioned; added formulae must be versioned.
+          while IFS= read -r line; do
+            kind="${line:0:2}"
+            path="${line:3}"
+
+            case "${kind}:${path}" in
+              '??:Formula/'*'@'*'.rb') ;;
+              *M*':Formula/'*'.rb')
+                if [[ "${path}" == *@* ]]; then
+                  echo "::error::Versioned formula should not be modified: ${path}"
+                  exit 1
+                fi
+                ;;
+              *)
+                echo "::error::Unexpected change: ${line}"
+                exit 1
+                ;;
+            esac
+          done <<< "${status}"
+
+          added="$(printf '%s\n' "${status}" | sed -n 's/^?? Formula\/\(.*\)@[0-9][0-9.]*\.rb$/\1/p')"
+
+          # Each formula must have exactly one added versioned formula.
+          if [[ -z "${added}" ]] || printf '%s\n' "${added}" | sort | uniq -d | grep -q .; then
+            echo "::error::Expected one added versioned formula per formula"
+            printf '%s\n' "${status}"
+            exit 1
+          fi
+
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- Formula
+          git commit -m "chore: update formulae"
+          git push
