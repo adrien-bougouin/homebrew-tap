@@ -1,4 +1,4 @@
-# Homebrew Tap (`adrien-bougouin/tap`)
+# `adrien-bougouin/tap`
 
 ## Available formulae
 - [`bx`](https://github.com/adrien-bougouin/bx) - Make-like task runner where Bash is the configuration language
