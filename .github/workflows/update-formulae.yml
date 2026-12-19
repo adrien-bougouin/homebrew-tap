@@ -17,19 +17,29 @@ jobs:
     name: Update Formulae
     runs-on: ubuntu-latest
     if: github.ref == 'refs/heads/main'
+    env:
+      BX_VERSION: "0.23.1"
 
     steps:
       - uses: actions/checkout@v6
 
+      - id: cache-bx
+        uses: actions/cache@v6
+        with:
+          path: ~/.local/opt/bx
+          key: bx-${{ runner.os }}-${{ env.BX_VERSION }}
+
       - name: Install bx
+        if: steps.cache-bx.outputs.cache-hit != 'true'
         run: |
           install_script_path="$(mktemp)"
 
-          curl -fsSL "https://github.com/adrien-bougouin/bx/releases/latest/download/install.sh" \
+          curl -fsSL "https://github.com/adrien-bougouin/bx/releases/download/v${BX_VERSION}/install.sh" \
             -o "${install_script_path}"
           bash "${install_script_path}"
 
-          echo "${HOME}/.local/opt/bx/bin" >> "${GITHUB_PATH}"
+      - name: Add bx to PATH
+        run: echo "${HOME}/.local/opt/bx/bin" >> "${GITHUB_PATH}"
 
       - name: Update Formulae
         run: bx tap::update
