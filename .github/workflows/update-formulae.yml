@@ -22,7 +22,14 @@ jobs:
       - uses: actions/checkout@v6
 
       - name: Install bx
-        run: brew install adrien-bougouin/tap/bx
+        run: |
+          install_script_path="$(mktemp)"
+
+          curl -fsSL "https://github.com/adrien-bougouin/bx/releases/latest/download/install.sh" \
+            -o "${install_script_path}"
+          bash "${install_script_path}"
+
+          echo "${HOME}/.local/opt/bx/bin" >> "${GITHUB_PATH}"
 
       - name: Update Formulae
         run: bx tap::update
