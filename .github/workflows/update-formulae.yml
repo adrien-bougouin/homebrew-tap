@@ -42,7 +42,7 @@ jobs:
         run: echo "${HOME}/.local/opt/bx/bin" >> "${GITHUB_PATH}"
 
       - name: Update Formulae
-        run: bx tap::update
+        run: bx update
 
       - name: Verify Changes
         id: verify-changes

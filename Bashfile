@@ -1,14 +1,14 @@
 FORMULAE=(bx)
 
-tap::update() {
+update() {
   local formula
 
   for formula in "${FORMULAE[@]}"; do
-    _tap::update_formula "${formula}" || true
+    _update_formula "${formula}" || true
   done
 }
 
-_tap::update_formula() {
+_update_formula() {
   local formula="$1"
 
   local repo
@@ -16,7 +16,7 @@ _tap::update_formula() {
   local sha256
 
   repo="adrien-bougouin/${formula}"
-  version="$(_tap::fetch_formula_version "${repo}")"
+  version="$(_fetch_formula_version "${repo}")"
 
   if [[ -n ${version} && -f "./Formula/${formula}@${version}.rb" ]]; then
     echo "Ignoring ${formula}@${version}: already published!" >&2
@@ -24,7 +24,7 @@ _tap::update_formula() {
     return 1
   fi
 
-  sha256="$(_tap::fetch_sha256sum "${repo}" "${version}")"
+  sha256="$(_fetch_sha256sum "${repo}" "${version}")"
 
   if [[ -z ${sha256} ]]; then
     echo "Ignoring ${formula}@${version}: checksum doesn't match!" >&2
@@ -51,7 +51,7 @@ _tap::update_formula() {
     > "./Formula/${formula}@${version}.rb"
 }
 
-_tap::fetch_formula_version() {
+_fetch_formula_version() {
   local repo="$1"
 
   local api_info
@@ -70,7 +70,7 @@ _tap::fetch_formula_version() {
   fi
 }
 
-_tap::fetch_sha256sum() {
+_fetch_sha256sum() {
   local repo="$1"
   local version="$2"
 
