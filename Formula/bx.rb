@@ -4,8 +4,8 @@ class Bx < Formula
   homepage "https://github.com/adrien-bougouin/bx"
   desc     "Make-like task runner where Bash is the configuration language"
 
-  url      "https://github.com/adrien-bougouin/bx/releases/download/v0.23.1/bx_0.23.1.tar.gz"
-  sha256   "f5dfcf94a62c698a6bc127570c89e55a5372ae7ba490ef7388fd805e483168d8"
+  url      "https://github.com/adrien-bougouin/bx/releases/download/v0.23.2/bx_0.23.2.tar.gz"
+  sha256   "37f5e241ebe7285fffafb2de4ab7f6e61d0fb8c7332693d47e5d92e81e825b52"
   license  "MIT"
 
   # keg_only :versioned_formula # bx@... formula
