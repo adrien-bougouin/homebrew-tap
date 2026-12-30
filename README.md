@@ -1,5 +1,7 @@
 # `adrien-bougouin/tap`
 
+[![Update Formulae](https://github.com/adrien-bougouin/homebrew-tap/actions/workflows/update-formulae.yml/badge.svg)](https://github.com/adrien-bougouin/homebrew-tap/actions/workflows/update-formulae.yml)
+
 ## Available formulae
 - [`bx`](https://github.com/adrien-bougouin/bx) -- Make-like task runner where Bash is the configuration language
 
